@@ -180,15 +180,18 @@ test.describe('Pinch / Cube Sword Arena', () => {
     const sweepEnd = await worldToClient(page, cube.x - 0.5, cube.y + 0.45);
     await page.mouse.move(hiltClient.x, hiltClient.y);
     await page.mouse.down();
-    const cutPromise = page.waitForFunction(() => window.__arenaTest.state().cuts >= 1);
+    const cutPromise = page.waitForFunction(() => {
+      const s = window.__arenaTest.state();
+      return s.cuts >= 1 && s.renderedShards2d > 0 && s.renderedSlashes2d > 0;
+    });
     await page.mouse.move(sweepEnd.x, sweepEnd.y, { steps: 6 });
     await cutPromise;
     const after = await page.evaluate(() => window.__arenaTest.state());
     await page.mouse.up();
 
     expect(after.cuts).toBeGreaterThanOrEqual(1);
-    expect(after.shardsCount).toBeGreaterThan(0);
-    expect(after.slashEffectsCount).toBeGreaterThan(0);
+    expect(after.renderedShards2d).toBeGreaterThan(0);
+    expect(after.renderedSlashes2d).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 

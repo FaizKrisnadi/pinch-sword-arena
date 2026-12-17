@@ -88,6 +88,8 @@ let swordMoveAmount = 0;
 let cutCount = 0;
 const shards = [];
 const slashEffects = [];
+let renderedShards2d = 0;
+let renderedSlashes2d = 0;
 let previousFrameAt = performance.now();
 let elapsed = 0;
 const world = { aspect: 16 / 9 };
@@ -1044,6 +1046,8 @@ function animate(now = performance.now()) {
   if (renderer) {
     composer.render();
   } else {
+    renderedShards2d += shards.length;
+    renderedSlashes2d += slashEffects.length;
     drawCanvasScene({
       canvas2d,
       stage,
@@ -1196,6 +1200,8 @@ if (new URLSearchParams(location.search).get('arenaTest') === '1') {
         selectionRingVisible: selectionRing ? selectionRing.visible : false,
         shardsCount: shards.length,
         slashEffectsCount: slashEffects.length,
+        renderedShards2d,
+        renderedSlashes2d,
         sword: { x: swordGroup.position.x, y: swordGroup.position.y, angle: swordGroup.rotation.z, hilt: { x: hilt.x, y: hilt.y } },
         targets: entities.map((item) => ({
           id: item.id,
