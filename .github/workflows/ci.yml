@@ -24,13 +24,14 @@ jobs:
             node --check "$file"
           done
 
-      - name: Run unit tests
-        run: node --test tests/physics.test.mjs
+      - name: Install test dependencies
+        run: npm install --no-save --no-package-lock three@0.169.0 @playwright/test
 
-      - name: Install Playwright and Chromium
-        run: |
-          npm install --no-save --no-package-lock @playwright/test
-          npx playwright install --with-deps chromium
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright E2E tests
         run: npx playwright test
