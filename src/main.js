@@ -240,6 +240,21 @@ function sliceEntity(entity, angle) {
   setStatus(`${entity.label} sliced. The target will bounce back into the arena shortly.`);
 }
 
+function clearSliceEffects() {
+  for (const piece of shards) {
+    scene.remove(piece.mesh);
+    piece.mesh.geometry.dispose();
+    piece.mesh.material.dispose();
+  }
+  shards.length = 0;
+  for (const effect of slashEffects) {
+    scene.remove(effect.line);
+    effect.line.geometry.dispose();
+    effect.line.material.dispose();
+  }
+  slashEffects.length = 0;
+}
+
 const cameraController = createCameraController({
   video,
   onStarting: () => {
@@ -867,6 +882,7 @@ function resetScene() {
   swordPoseFilter = null;
   swordGripLocalAnchor.set(-0.39, 0, 0);
   swordGripAngleOffset = 0;
+  clearSliceEffects();
   setSwordScale(1);
   swordTargetBase.set(-0.28, 0.10, 0.5);
   swordTargetAngle = 0.25;
@@ -884,6 +900,8 @@ function resetScene() {
     entity.mesh.position.copy(entity.home);
     entity.mesh.scale.setScalar(1);
     entity.scale = 1;
+    entity.impact = 0;
+    entity.lastCutAt = 0;
     const idx = entities.indexOf(entity);
     entity.mesh.rotation.set(0.22 + idx * 0.17, 0.38 + idx * 0.3, entity.baseRotation);
     entity.trailPositions.length = 0;

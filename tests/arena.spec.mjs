@@ -246,4 +246,45 @@ test.describe('Pinch / Cube Sword Arena', () => {
     await page.keyboard.press('r');
     expect(await selectedId()).toBe('cube');
   });
+
+  test('reset clears shards, slash lines, and the cut counter', async ({ page }) => {
+    await page.goto('/?arenaTest=1');
+    await page.waitForFunction(() => Boolean(window.__arenaTest));
+
+    const initial = await page.evaluate(() => window.__arenaTest.state());
+    const hilt = await worldToClient(page, initial.sword.hilt.x, initial.sword.hilt.y);
+    const cube = initial.targets.find((t) => t.id === 'cube');
+    const sweepEnd = await worldToClient(page, cube.x - 0.5, cube.y + 0.45);
+    // Watch for the slice and press reset on that same frame, while the shards and slash line are still alive.
+    await page.evaluate(() => {
+      const arena = window.__arenaTest;
+      window.__resetOutcome = new Promise((resolve) => {
+        const poll = () => {
+          const state = arena.state();
+          if (state.cuts >= 1 && state.shardsCount + state.slashEffectsCount > 0) {
+            document.getElementById('resetButton').click();
+            resolve({ sliced: state, after: arena.state() });
+          } else {
+            requestAnimationFrame(poll);
+          }
+        };
+        poll();
+      });
+    });
+    await page.mouse.move(hilt.x, hilt.y);
+    await page.mouse.down();
+    await page.mouse.move(sweepEnd.x, sweepEnd.y, { steps: 10 });
+    const outcome = await page.evaluate(() => window.__resetOutcome);
+    await page.mouse.up();
+
+    expect(outcome.sliced.cuts).toBeGreaterThanOrEqual(1);
+    expect(outcome.sliced.shardsCount + outcome.sliced.slashEffectsCount).toBeGreaterThan(0);
+
+    const { after } = outcome;
+    expect(after.cuts).toBe(0);
+    expect(after.shardsCount).toBe(0);
+    expect(after.slashEffectsCount).toBe(0);
+    expect(after.targets.every((target) => !target.sliced)).toBe(true);
+    expect(after.selectedId).toBe('cube');
+  });
 });
