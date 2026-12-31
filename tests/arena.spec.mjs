@@ -125,6 +125,12 @@ test.describe('Pinch / Cube Sword Arena', () => {
     await expect(page.locator('#swordScaleValue')).not.toHaveText('1.00×');
   });
 
+  test('zoom slider is named by its visible label', async ({ page }) => {
+    await page.goto('/?arenaTest=1');
+    await expect(page.locator('#swordScale')).toHaveAccessibleName('Yoru zoom · two-hand pinch or scroll over arena');
+    await expect(page.getByLabel('Yoru zoom')).toHaveCount(1);
+  });
+
   test('camera permission denial recovers cleanly with error status', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'mediaDevices', {
