@@ -46,6 +46,24 @@ python3 -m http.server 8000
 
 Visit <http://localhost:8000>. The camera is optional; without it, click and drag Yoru's hilt. Camera access is requested only after you select **Start camera** and requires `localhost` or an HTTPS page.
 
+## Run the tests
+
+The site itself ships without dependencies, but the tests need Three.js and Playwright. Install them without saving a package manifest, then run the unit tests:
+
+```sh
+npm install --no-save --no-package-lock three@0.169.0 @playwright/test
+node --test tests/*.test.mjs
+```
+
+The end-to-end suite drives the page in Chromium and starts its own static server on port 4179:
+
+```sh
+npx playwright install chromium
+npx playwright test
+```
+
+Both suites run on every push and pull request through [GitHub Actions](.github/workflows/ci.yml).
+
 ## Controls
 
 | Action | Control |

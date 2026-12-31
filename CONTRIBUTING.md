@@ -12,6 +12,7 @@ Camera access is optional. When testing hand tracking, use `localhost` or an HTT
 
 ## Before sharing a change
 
+- Run the unit tests with `node --test tests/*.test.mjs` and the browser tests with `npx playwright test`. The [README](README.md#run-the-tests) lists the one-time install steps.
 - Check the experience on a desktop-sized and a narrow mobile viewport.
 - For interaction changes, try pointer controls and, where available, camera hand tracking.
 - For visual changes, include a screenshot or short description of what changed.
