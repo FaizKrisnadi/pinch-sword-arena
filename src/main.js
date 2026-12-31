@@ -1146,7 +1146,8 @@ $('trailButton').addEventListener('click', (event) => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName))) return;
   if (event.key.toLowerCase() === 'r') resetScene();
   const n = Number(event.key);
   if (n >= 1 && n <= 4) {

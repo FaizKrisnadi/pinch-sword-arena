@@ -222,4 +222,28 @@ test.describe('Pinch / Cube Sword Arena', () => {
     await page.keyboard.press('1');
     expect(errors).toEqual([]);
   });
+
+  test('keyboard shortcuts ignore modifier combos and form fields', async ({ page }) => {
+    await page.goto('/?arenaTest=1');
+    await page.waitForFunction(() => Boolean(window.__arenaTest));
+    const selectedId = () => page.evaluate(() => window.__arenaTest.state().selectedId);
+
+    await page.keyboard.press('2');
+    expect(await selectedId()).toBe('orb');
+
+    // Ctrl+1 is a browser shortcut, so the arena must leave the selection alone.
+    await page.keyboard.press('Control+1');
+    expect(await selectedId()).toBe('orb');
+
+    // Keys typed while the zoom slider has focus belong to the slider.
+    await page.locator('#swordScale').focus();
+    await page.keyboard.press('3');
+    expect(await selectedId()).toBe('orb');
+
+    await page.evaluate(() => document.getElementById('swordScale').blur());
+    await page.keyboard.press('4');
+    expect(await selectedId()).toBe('prism');
+    await page.keyboard.press('r');
+    expect(await selectedId()).toBe('cube');
+  });
 });
